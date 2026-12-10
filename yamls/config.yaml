@@ -1,0 +1,179 @@
+timers:
+  tick:
+    tick_interval: 10
+  rent:
+    payment_interval: 10
+
+world_meters:
+  min: 0
+  max: 100
+  danger_threshold: 25
+  start_at:
+    wealth: 50
+    jobs: 40
+    fairness: 40
+    well_being: 40
+  
+classes:
+  elite:
+    share: 0.2
+    starting_credits: 100
+    rent: 5
+  worker:
+    share: 0.4
+    starting_credits: 60
+    rent: 5
+  drifter:
+    share: 0.4
+    starting_credits: 30
+
+ideology_axes:
+  min: -10
+  max: 10
+  axes:
+    - control
+    - property
+    - change
+    - technology
+
+factions:
+  keepers:
+    description: "AI is smarter, let AI run society"
+    ideology_center:
+      control: -8
+      property: -4
+      change: 6
+      technology: 9
+   
+  founders:
+    description: "Own, build and sell technology, profit centered"
+    ideology_center:
+      control: 2
+      property: 9
+      change: 8
+      technology: 5
+
+  commons:
+    description: "Everything is shared and decided together"
+    ideology_center:
+      control: 7
+      property: -8
+      change: 2
+      technology: 0
+   
+  roots:
+    description: "Against technology, humans first"
+    ideology_center:
+      control: 3
+      property: -2
+      change: -8
+      technology: -9
+    
+  unaligned:
+    description: "Do not identify with any faction"
+    distance_threshold: 64
+    
+factions_win:
+  cooldown_minutes: 30
+  reward:
+    credits: 10
+    reputation: 2
+
+  keepers:
+    condition:
+      jobs_lte: 32
+    message: "The Arbiter pays an efficiency dividend."
+   
+  founders:
+    condition:
+      wealth_gte: 65
+    message: "Profit share for all shareholders."
+      
+  commons:
+    condition:
+      fairness_gte: 55
+    message: "The Commons Hall distributes supplies."
+      
+  roots:
+    condition:
+      jobs_gte: 55
+    message: "The community holds a feast."
+  
+reputation_rank:
+  newcomer:
+    reputation_needed: 0
+  regular:
+    reputation_needed: 5
+  insider:
+    reputation_needed: 10
+
+danger_effects:
+  rent_mul: 2
+  item_price_mul: 1.5
+  job_center_pay_mul: 0.5
+
+laws:
+  law.universal_basic_credit:
+    name: "Universal Basic Credit"
+    description: "Every citizen receives a monthly payment."
+    meter_effects:       
+      wealth: -6
+      jobs: -2
+      fairness: 8
+      well_being: 4
+    votes_needed: 2
+
+  law.robot_tax:
+    name: "Robot Tax"
+    description: "Companies pay for every machine that replaces a worker"
+    meter_effects:
+      wealth: -8
+      jobs: 6
+      fairness: 5
+      well_being: 1
+    votes_needed: 2
+  
+  law.arbiter_budget_control:
+    name: "Arbiter Budget Control"
+    description: "The Arbiter decides how all public money is spent"
+    meter_effects:
+      wealth: 8
+      jobs: -6
+      fairness: -1
+      well_being: -1
+    votes_needed: 2
+
+  law.open_market_act:
+    name: "Open Market Act"
+    description: "Almost no rules for business"
+    meter_effects:
+      wealth: 10
+      jobs: 3
+      fairness: -7
+      well_being: -3
+    votes_needed: 2
+
+  law.right_to_human_work:
+    name: "Right to Human Work"
+    description: "Some jobs can only be done by humans"
+    meter_effects:
+      wealth: -7
+      jobs: 8
+      fairness: 1
+      well_being: 2
+    votes_needed: 2
+
+events:
+  law_voting:
+    interval_minutes: 10
+    duration_minutes: 3
+  protest:
+    cooldown_minutes: 30
+    duration_minutes: 3
+    condition:
+      check_interval: 10
+      fairness_lte: 40
+      well_being_lte: 40
+  arbiter_review:
+    interval_minutes: 30
+    duration_minutes: 3

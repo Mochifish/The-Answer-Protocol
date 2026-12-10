@@ -1,0 +1,284 @@
+start: room.arbiter_hub
+
+rooms:
+  room.assembly:
+    name: "Assembly"
+    description: "A circular hall where laws are voted."
+    exits:
+      south: room.plaza
+      east: room.arbiter_hub
+    npcs: [npc.law_maker]
+    requires: item.parliamentary_pass
+    no_combat: true 
+
+  room.plaza:
+    name: "Plaza"
+    description: "The hub of the city. Debates and protests happen here."
+    exits:
+      north: room.assembly
+      south: room.bar
+      east: room.job_center
+    npcs: [npc.elite_delegate, npc.worker_delegate, npc.police]
+    items: [item.parliamentary_pass]
+
+  room.bar:
+    name: "Bar"
+    description: "Cheap drinks and loose tongues."
+    exits:
+      north: room.plaza
+      south: room.black_market
+      east: room.commons_hall
+    npcs: [npc.bartender]
+    no_combat: true
+
+  room.high_end_club:
+    name: "High-End Club"
+    description: "Quiet music, expensive drinks."
+    exits:
+      west: room.arbiter_hub
+    requires:
+      class: elite
+      item: item.forged_id
+    no_combat: true
+      
+  room.commons_hall:
+    name: "Commons Hall"
+    description: "A safe place run by volunteers."
+    exits:
+      north: room.job_center
+      west: room.bar
+    items: [item.ration_pack]
+    respawn: true
+    no_combat: true
+
+  room.arbiter_hub:
+    name: "Arbiter Hub"
+    description: "Screens show the state of the country."
+    exits:
+      south: room.job_center
+      west: room.assembly
+      east: room.high_end_club
+    npcs: [npc.arbiter]
+    no_combat: true
+
+  room.black_market:
+    name: "Black Market"
+    description: "Hidden stalls under a flickering light."
+    exits:
+      north: room.bar
+    npcs: [npc.black_market_dealer]
+    items: [item.forged_id, item.augment_chip]
+  
+  room.job_center:
+    name: "Job Center"
+    description: "Automated desks offer small jobs."
+    exits:
+      north: room.arbiter_hub
+      west: room.plaza
+      south: room.commons_hall
+    npcs: [npc.job_clerk]
+    no_combat: true
+      
+npcs:
+  npc.police:
+    name: "Police Officer"
+    description: "An officer in riot gear"
+    roles: [enemy]
+    enemy: true
+    stats:
+      hp: 30
+      attack: 6
+      defense: 1
+      speed: 2
+      respawn: 30
+      dialogue:
+        - "State your business."
+        - "Keep moving, citizen."
+        - "Then you're under arrest."
+
+  npc.law_maker:
+    name: "Law Marker"
+    description: "A politician surrounded ny drafts of laws"
+    roles: [quest_giver]
+    dialogue:
+      - "Welcome to the Assembly. How can I help you?"
+      - "Choose one of the quests: Find a Supporter or Campaigne for a Law?"
+    
+  npc.black_market_dealer:
+    name: "Black Market Dealer"
+    description: "A dealer an eye on the door"
+    roles: [shop, quest_giver]
+    dialogue:
+      - "Keep your voice down. What do you need?"
+      - "10 credits for the augment chip."
+
+  npc.arbiter:
+    name: "Arbiter"
+    description: "An AI questioning new comers"
+    roles: [dialogue]
+    dialogue:
+      - "Citizen detected. I must register you before you can take part. Shall we begin?"
+      - "Welcome back, {player_name}. The country awaits your input."
+
+  npc.elite_delegate:
+    name: "Elite Delegate"
+    description: "A delegate in expensive suit"
+    roles:
+      - enemy:
+        requires:
+          class: [worker, drifter]
+      - voter
+    enemy: true
+    stats:
+      hp: 30
+      attack: 6
+      defense: 2
+      speed: 1
+      respawn: 30
+    dialogue:
+      - "Do you know who I represent? Choose your words carefully."
+      - "How dare you. Guards!"
+
+  npc.worker_delegate:
+    name: "Worker Delegate"
+    description: "A delegate who looks tired"
+    roles:
+      - quest_giver:
+        requires:
+          class: [worker, drifter]
+      - voter
+    stats:
+      hp: 30
+      attack: 6
+      defense: 1
+      speed: 2
+    dialogue:
+      - "Long shift, short patience. What is it?"
+      - "Choose one of the quests: Defend the Protest or Inside the Club"
+
+  npc.job_clerk:
+    name: "Job Clerk"
+    description: "A clerk behing an automated desk"
+    roles: [quest_giver]
+    dialogue:
+      - "Welcome to the Job Center! Your next opportunity is just one choice away."
+      - "Please deliver this parcel to the bartender."
+
+  npc.bartender:
+    name: "Bartender"
+    description: "A bartender who hears everything"
+    roles: [dialogue]
+    dialogue:
+      - "Welcome in! Look like you need a drink."
+      - "A parcel from the Job Center? Bring it to me with QUEST bartender."
+
+items:
+  item.parliamentary_pass:
+    name: "Parliamentary Pass"
+    description: "Lets you enter the Assembly"
+    obtainable: true
+
+  item.ration_pack:
+    name: "Ration Pack"
+    description: "Restores HP"
+    obtainable: true
+    heal: 20
+    respawn: 5
+  
+  item.augment_chip:
+    name: "Augment Chip"
+    description: "USE it for +5 attack until you die"
+    obtainable: true
+    price: 10
+    boost: 5
+    respawn: 5
+
+  item.forged_id:
+    name: "Forged ID"
+    description: "Let workers and drifters enter high_end_club"
+    obtainable: true
+    price: 10
+
+  item.parcel:
+    name: "Parcel"
+    description: "A parcel for delivery quest"
+    obtainable: true
+    
+quests:
+  quest.defend_the_protest:
+   name: "Defend the Protest"
+   quest_giver: npc.worker_delegate
+   description: "Defend a protest by defeating the police"
+   type: kill
+   target_id: npc.police
+   count: 1
+   requires:
+    class: [worker, drifter]
+   repeatable: true
+   cooldown_minutes: 5
+   reward:
+     credits: 10
+     reputation: 5
+  
+  quest.find_a_supporter:
+   name: "Find a Supporter"
+   quest_giver: npc.law_maker
+   description: "Defeat the Elite delegate to make him supoport a law proposal"
+   type: kill
+   target_id: npc.elite_delegate
+   count: 1
+   repeatable: true
+   cooldown_minutes: 5
+   reward:
+     credits: 6
+     reputation: 5
+  
+  # quest.campaign_for_a_law:
+  #   name: "Campaign for a Law"
+  #   quest_giver: npc.law_maker
+  #   requires:
+  #     complete_quest: quest.find_a_supporter
+  #   repeatable: true
+  #   cooldown_minutes: 10
+  #   objective: "Talk to the Law Maker and choose a law from the list"
+  #   reward:
+  #     credits: 6
+  #     reputation: 5
+  
+  # quest.inside_the_club:
+  #   name: "Inside the Club"
+  #   quest_giver: npc.worker_delegate
+  #   requires:
+  #     class: [worker, drifter]
+  #   repeatable: true
+  #   cooldown_minutes: 10
+  #   objective: "Use the Forged ID to enter the Club"
+  #   reward:
+  #     credits: 12
+  #     reputation: 5
+
+  quest.delivery_shift:
+    name: "Delivery Shift"
+    quest_giver: npc.job_clerk
+    description: "The job clerk gives you a parcel, deliver it to the bartender"
+    type: deliver
+    target_id: item.parcel
+    deliver_to: npc.bartender
+    repeatable: true
+    cooldown_minutes: 5
+    reward:
+      credits: 4
+
+  quest.bring_chip:
+    name: "Bring a Chip"
+    quest_giver: npc.black_market_dealer
+    description: "Bring me an Augment Chip"
+    type: fetch
+    target_id: item.augment_chip
+    reward:
+      credits: 5
+  
+combats:
+  respawn_hp: 30
+  credits_loss_on_death: 10
+  defend_heal: 5

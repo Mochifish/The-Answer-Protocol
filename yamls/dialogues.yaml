@@ -1,0 +1,521 @@
+dialogues:
+  dlg.police:
+    start: greet
+    nodes:
+      greet:
+        text: "State your business."
+        choices:
+          - label: "Just passing through, Officer."
+            next: done
+          - label: "I'm here to fight for the people."
+            condition:
+              class: [worker, drifter]
+            next: fight
+
+      done:
+        text: "Keep moving, citizen."
+        choices:
+          - label: "Goodbye"
+            next: end
+
+      fight:
+        text: "Then you're under arrest."
+        choices:
+          - label: "Come and get me!"
+            action:
+              start_combat: npc.police
+            next: end
+
+
+  dlg.law_maker:
+    start: greet
+    nodes:
+      greet:
+        text: "Welcome to the Assembly. How can I help you?"
+        choices:
+          - label: "I want to take quests."
+            next: offer_quest
+          - label: "I want to propose a law."
+            condition:
+              quest_completed: quest.find_a_supporter
+            next: pick_law
+          - label: "I have completed the quest"
+            quest_completed: [quest.find_a_supporter, quest.campaign_for_a_law]
+            next: get_reward
+          - label: "I'm here to vote."
+            condition:
+              vote_open: true
+            next: vote
+          - label: "Goodbye"
+            next: end
+
+      offer_quest:
+        text: "Choose one of the quests: Find a Supporter or Campaigne for a Law?"
+        choices:
+         - label: "Find a Supporter."
+           set:
+             chosen_id: quest.find_a_supporter
+             chosen_name: "Find a Supporter"
+           next: confirm_quest
+         - label: "Campaign for a Law."
+           condition:
+             quest_completed: quest.find_a_supporter
+           set:
+             chosen_id: quest.campaign_for_a_law
+             chosen_name: "Campaign for a Law"
+           next: confirm_quest
+
+      pick_law:
+        text: "Which law would you like to propose?"
+        choices:
+          - label: "Universal Basic Credit"
+            set:
+              chosen_id: law.universal_basic_credit
+              chosen_name: "Universal Basic Credit"
+            next: confirm_law
+          - label: "Robot Tax"
+            set:
+              chosen_id: law.robot_tax
+              chosen_name: "Robot Tax"
+            next: confirm_law
+          - label: "Arbiter Budget Control"
+            set:
+              chosen_id: law.arbiter_budget_control
+              chosen_name: "Arbiter Budget Control"
+            next: confirm_law
+          - label: "Open Market Act"
+            set:
+              chosen_id: law.open_market_act
+              chosen_name: "Open Market Act"
+            next: confirm_law
+          - lebel: "Right to Human Work"
+            set:
+              chosen_id: law.right_to_human_work
+              chosen_name: "Right to Human Work"
+            next: confirm_law
+
+      confirm_quest:
+        text: "You have chosen: {chosen_name}. Do you accept?"
+        choices:
+          - label: "Yes, I accept"
+            action:
+              accept_quest: "{chosen_id}"
+              next: done
+          - label: "No, go back"
+            next: offer_quest
+      
+      confirm_law:
+        text: "You have chosen: {chosen_name}. Put it to a vote?"
+        choices:
+          - label: "Yes, propose it"
+            action:
+              propose_law: "{chosen_id}"
+              next: done
+          - label: "No, choose again"
+            next: pick_law
+
+      get_reward:
+        text: "Good work. Here's your reward."
+        action:
+          accept_reward:
+            - quest: quest.find_a_supporter
+              credits: 6
+              reputation: 5
+            - quest: quest.campaign_for_a_law
+              credits: 6
+              reputation: 5
+        chocies:
+          - label: "Thanks"
+            next: done
+
+      vote:
+        text: "A vote is open. Do you support the law on the agenda?"
+        choices:
+          - label: "Yes"
+            action:
+              cast_vote: "yes"
+            next: done
+          - label: "No"
+            action:
+              cast_vote: "no"
+            next: done
+
+      done:
+        text: "Done. Anything else?"
+        choices:
+          - label: "Yes, back to the start"
+            next: greet
+          - label: "Goodbye"
+            next: end
+
+
+  dlg.black_market_dealer:
+    start: greet
+    nodes:
+      greet:
+        text: "Keep your voice down. What do you need?"
+        choices:
+          - label: "I wanna buy augment chip."
+            condition:
+              have_item: item.augment_chip
+            next: offer_chip
+          - label: "I heard you have forged ID."
+            condition:
+              have_item: item.forged_id
+            next: offer_forged_id
+          - lebel: "Nothing, just passing through."
+            next: end
+      
+      offer_chip:
+        text: "10 credits for the augment chip."
+        choices:
+          - label: "I will take it."
+            action:
+              get_item: item.augment_chip
+            next: done
+          - label: "I'll give it a second thought."
+            next: done
+
+      offer_forged_id:
+        text: "10 credits for the forged ID."
+        choices:
+          - label: "I will take it."
+            action:
+              get_item: item.forged_id
+            next: done
+          - label: "I'll give it a second thought."
+            next: done
+
+      done:
+        text: "Anything else?"
+        choices:
+          - label: "Yes"
+            next: greet
+          - label: "Goodbye"
+            next: end
+
+
+  dlg.arbiter:
+    start:
+      - node: greet_new
+        condition:
+          register_faction: false
+      - node: greet_back
+
+    nodes:
+      greet_new:
+        text: "Citizen detected. I must register you before you can take part. Shall we begin?"
+        choices:
+          - label: "Yes, ask me your questions."
+            next: q_control
+          - label: "I prefer to stay unaligned."
+            action:
+              register_faction: true
+            next: result
+
+      q_control:
+        text: "Question 1 of 4. Who should make the big decisions?"
+        choices:
+          - label: "A strong central authority"
+            set:
+              control: -10
+            next: q_property
+          - label: "Mostly the authorities"
+            set:
+              control: -5
+            next: q_property
+          - label: "A balance of both"
+            set:
+              control: 0
+            next: q_property
+          - label: "Mostly the citizens"
+            set:
+              control: 5
+            next: q_property
+          - label: "Everyone rules themselves"
+            set:
+              control: 10
+            next: q_property
+
+      q_property:
+        text: "Question 2 of 4. Who should own homes, land and companies?"
+        choices:
+          - label: "Everything is shared"
+            set:
+              property: -10
+            next: q_change
+          - label: "Mostly shared"
+            set: 
+              property: -5
+            next: q_change
+          - label: "A mix of shared and private"
+            set:
+              property: 0
+            next: q_change
+          - label: "Mostly private"
+            set: 
+              property: 5
+            next: q_change
+          - label: "Everything is private"
+            set: 
+              property: 10
+            next: q_change
+
+    q_change:
+      text: "Question 3 of 4. How fast should society change?"
+      choices:
+        - label: "Keep tradition at all costs"
+          set:
+            change: -10
+          next: q_technology
+        - label: "Change slowly"
+          set:
+            change: -5
+          next: q_technology
+        - label: "It depends on the case"
+          set:
+            change: 0
+          next: q_technology
+        - label: "Change quickly"
+          set:
+            change: 5
+          next: q_technology
+        - label: "Progress above everything"
+          set:
+            change: 10
+          next: q_technology
+
+    q_technology:
+      text: "Question 4 of 4. What role should machines play?"
+      choices:
+        - label: "Humans first, machines stay out"
+          set:
+            technology: -10
+          next: confirm
+        - label: "Humans first, machines help"
+          set: 
+            technology: -5
+          next: confirm
+        - label: "Equal partners"
+          set:
+            technology: 0
+          next: confirm
+        - label: "Machines lead, humans help"
+          set:
+            technology: 5
+          next: confirm
+        - label: "Machines should run everything"
+          set:
+            technology: 10
+          next: confirm
+
+    confirm:
+      text: "Your answers are recorded. Shall I register you now?"
+      choices:
+        - label: "Yes, register me."
+          action:
+            register_faction: true
+          next: result
+        - label: "No, start the questions again."
+          next: q_control
+
+    result:
+      text: "Registration complete. Class: {class}. Faction: {faction}. Welcome to Neo-Commons."
+      choices:
+        - label: "Show me the state of the country"
+          next: meters
+        - label: "Goodbye"
+          next: end
+
+    greet_back:
+      text: "Welcome back, {player_name}. The country awaits your input."
+      choices:
+        - label: "What is the state of the country?"
+          next: meters
+        - label: "Which law is on the agenda?"
+          next: law
+        - label: "How is my faction doing?"
+          next: faction_progress
+        - label: "Goodbye"
+          next: end
+
+    meters:
+      text: "Wealth {wealth}, Jobs {jobs}, Fairness {fairness}, Well-Being {well_being}. Danger line: 25."
+      choices:
+        - label: "Back"
+          next: greet_back
+
+    law:
+      text: "On the agenda: {agenda_law_name}. Predicted effect: {agenda_law_effects}."
+      choices:
+        - label: "Back"
+          next: greet_back
+
+
+  dlg.elite_delegate:
+    start: greet
+    nodes:
+      greet:
+        text: "Do you know who I represent? Choose your words carefully."
+        choices:
+          - label: "I represent the people."
+            condition:
+              class: [worker, drifter]
+            next: fight
+          - label: "Just passing through"
+            next: done
+        
+      done:
+        text: "Then pass quickly."
+        choices:
+          - label: "Goodbye"
+            next: end
+      
+      fight:
+        text: "How dare you. Guards!"
+        choices:
+          - label: "Come and get me!"
+            action:
+              start_combat: npc.elite_delegate
+            next: end
+      
+
+  dlg.worker_delegate:
+    start: greet
+    nodes:
+      greet:
+        text: "Long shift, short patience. What is it?"
+        choices:
+          - label: "Your shift is over. You are no longer needed here."
+            condition:
+              class: [elite, drifter]
+            next: fight
+          - label: "Do you have some work for me?"
+            condition:
+              class: [worker, drifter]
+            next: offer_quest
+          - label: "I have completed the quest"
+            quest_completed: [quest.defend_the_protest, quest.inside_the_club]
+            next: get_reward
+          - label: "Just passing through"
+            next: done
+      
+      offer_quest:
+        text: "Choose one of the quests: Defend the Protest or Inside the Club"
+        choices:
+         - label: "Defend the Protest"
+           set:
+             chosen_id: quest.defend_the_protest
+             chosen_name: "Defend the Protest"
+           next: confirm_quest
+         - label: "Inside the Club"
+           set:
+             chosen_id: quest.inside_the_club
+             chosen_name: "Inside the Club"
+           next: confirm_quest
+
+      confirm_quest:
+        text: "You have chosen: {chosen_name}. Do you accept?"
+        choices:
+          - label: "Yes, I accept"
+            action:
+              accept_quest: "{chosen_id}"
+              next: done
+          - label: "No, go back"
+            next: offer_quest
+
+      get_reward:
+        text: "Good work. Here's what you earned."
+        action:
+          accept_reward:
+            - quest: quest.defend_the_protest
+              credits: 10
+              reputation: 5
+            - quest: quest.inside_the_club
+              credits: 12
+              reputation: 5
+        chocies:
+          - label: "Thanks"
+            next: done
+
+      done:
+        text: "Take care."
+        choices:
+          - label: "Goodbye"
+            next: end
+
+      fight:
+        text: "Say that again, and you'll learn what a worker's fist feels like."
+        choices:
+          - label: "Come and get me!"
+            action:
+              start_combat: npc.worker_delegate
+            next: end
+      
+
+  dlg.job_clerk:
+    start: greet
+    nodes:
+      greet:
+        text: "Welcome to the Job Center! Your next opportunity is just one choice away."
+        choices:
+          - label: "I want a job."
+            condition:
+              have_item: item.parcel
+            next: offer_quest
+          - label: "I have completed the quest."
+            condition:
+              quest_completed: quest.delivery_shift
+            next: get_reward
+
+      offer_quest:
+        text: "Please deliver this parcel to the bartender."
+        choices:
+         - label: "No problem."
+           set:
+             chosen_id: quest.delivery_shift
+             chosen_name: "Delivery Shift"
+           action:
+             accept_quest: quest.delivery_shift
+           next: done
+         - label: "Sorry, I'm a bit busy now."
+           next: done
+
+      get_reward:
+        text: "Good job! Here's what you earned."
+        action:
+          accept_reward:
+            credits: 4
+        choices:
+          - label: "You're welcome."
+            next: done
+        
+      done:
+        text: "See you soon!"
+        choices:
+          - label: "Goodbye"
+            next: end
+
+
+  dlg.bartender:
+    start: greet
+    nodes:
+      greet:
+        text: "Welcome in! Look like you need a drink."
+        choices:
+          - label: "This is for you"
+            condition:
+              quest_active: quest.delivery_shift
+              have_item: item.parcel
+            action:
+              give_item: item.parcel
+              complete_quest: quest.delivery_shift
+            next: done
+          - label: "I'm just taking a look."
+            next: done
+        
+        done:
+          text: "See you soon!"
+          choices:
+            - label: "Goodbye"
+              next: end
